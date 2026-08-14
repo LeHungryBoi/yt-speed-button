@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube quick speed slider",
+  "version": "1.88.1069",
+  "version_name": "I'm fast as fuck boi",
+  "description": "add playback speed slider to control bar",
+  "permissions": ["activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
