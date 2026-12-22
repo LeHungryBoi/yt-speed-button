@@ -56,7 +56,7 @@ Temporary add-ons are removed when Firefox quits. Options:
 
 ### Signing / permanent install
 
-Release Firefox only installs AMO-signed builds. Get AMO API keys from https://addons.mozilla.org/developers/addon/api/key/, copy `.env.example` to `.env`, and fill in `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET`. `.env` is gitignored, and `scripts/sign.mjs` loads it without printing the values.
+Release Firefox only installs AMO-signed builds. Get AMO API keys from https://addons.mozilla.org/developers/addon/api/key/, copy `.env.example` to `.env`, and fill in `WEB_EXT_API_KEY` (AMO's **JWT issuer**) and `WEB_EXT_API_SECRET` (AMO's **JWT secret**). `.env` is gitignored, and `scripts/sign.mjs` loads it without printing the values.
 
 Bump the version in both manifests first (AMO rejects duplicate versions), then run:
 
