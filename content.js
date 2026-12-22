@@ -7,17 +7,40 @@
   const CONTAINER_ID = 'custom-speed-container';
   const LABEL_ID = 'custom-speed-label';
   const SETTINGS_SELECTOR = '.ytp-settings-button';
-  const VIDEO_SELECTOR = 'video.html5-main-video, video';
+  const SYNC_INTERVAL_MS = 400;
+  const MEDIA_EVENTS = [
+    'ratechange',
+    'loadstart',
+    'loadedmetadata',
+    'loadeddata',
+    'canplay',
+    'playing',
+    'emptied',
+    'seeked',
+    'durationchange',
+  ];
+  const NAV_EVENTS = ['yt-navigate-start', 'yt-navigate-finish', 'yt-page-data-updated', 'popstate'];
 
-  let desiredRate = null;
-  let boundVideo = null;
   let updateQueued = false;
 
   const clamp = (rate) => Math.min(MAX_RATE, Math.max(MIN_RATE, rate));
   const format = (rate) => `${rate.toFixed(2)}x`;
-  const getVideo = () => document.querySelector(VIDEO_SELECTOR);
+
+  function getVideo() {
+    return (
+      document.querySelector('.html5-video-player video.html5-main-video') ||
+      document.querySelector('video.html5-main-video') ||
+      document.querySelector('video')
+    );
+  }
+
+  function getVideoRate() {
+    const video = getVideo();
+    const rate = video && Number.isFinite(video.playbackRate) ? video.playbackRate : 1;
+    return clamp(rate);
+  }
+
   const getSettingsButton = () => document.querySelector(SETTINGS_SELECTOR);
-  const isAdShowing = () => !!document.querySelector('.html5-video-player.ad-showing, .ytp-ad-player-overlay');
 
   function syncUI(rate) {
     const container = document.getElementById(CONTAINER_ID);
@@ -28,64 +51,24 @@
     if (label) label.textContent = format(rate);
   }
 
-  function setVideoRate(video, rate) {
-    if (video && Math.abs(video.playbackRate - rate) > 0.001) {
-      video.playbackRate = rate;
-    }
+  // The slider mirrors the active video's actual rate. YouTube resets the video to 1x
+  // when it loads another video, sometimes without a ratechange event, so we also sync
+  // on media/navigation events and on a short timer.
+  function syncFromVideo() {
+    syncUI(getVideoRate());
   }
 
   function applyRate(rate) {
-    desiredRate = clamp(rate);
-    syncUI(desiredRate);
-    setVideoRate(getVideo(), desiredRate);
-  }
-
-  // Re-attach to the active video when YouTube swaps it (SPA navigation, ads, etc.)
-  function bindActiveVideo() {
+    const next = clamp(rate);
+    syncUI(next);
     const video = getVideo();
-    if (!video || video === boundVideo) return;
-    boundVideo = video;
-
-    if (desiredRate === null) {
-      desiredRate = clamp(video.playbackRate || 1);
-      syncUI(desiredRate);
+    if (video && Math.abs(video.playbackRate - next) > 0.001) {
+      video.playbackRate = next;
     }
-
-    setVideoRate(video, desiredRate);
-  }
-
-  // ratechange does not bubble, so listen in the capture phase.
-  function onRateChange(event) {
-    // A ratechange from a video we have not bound yet means YouTube replaced it.
-    if (event.target !== boundVideo) {
-      bindActiveVideo();
-      return;
-    }
-    const video = boundVideo;
-
-    if (desiredRate === null) {
-      desiredRate = clamp(video.playbackRate || 1);
-      syncUI(desiredRate);
-      setVideoRate(video, desiredRate);
-      return;
-    }
-
-    if (Math.abs(video.playbackRate - desiredRate) < 0.001) return;
-
-    // YouTube temporarily forces 1x during ads; keep the user's chosen speed.
-    if (isAdShowing() && Math.abs(video.playbackRate - 1) < 0.001 && desiredRate !== 1) {
-      video.playbackRate = desiredRate;
-      return;
-    }
-
-    // Speed changed outside the slider (YouTube's settings menu, keyboard shortcuts, etc.)
-    desiredRate = clamp(video.playbackRate);
-    syncUI(desiredRate);
-    setVideoRate(video, desiredRate);
   }
 
   function injectSpeedSlider() {
-    bindActiveVideo();
+    syncFromVideo();
 
     const settingsBtn = getSettingsButton();
     if (!settingsBtn) return;
@@ -98,12 +81,9 @@
     });
 
     const existing = settingsBtn.previousElementSibling;
-    if (existing && existing.id === CONTAINER_ID) {
-      syncUI(desiredRate === null ? 1 : desiredRate);
-      return;
-    }
+    if (existing && existing.id === CONTAINER_ID) return;
 
-    const initialRate = desiredRate === null ? 1 : desiredRate;
+    const initialRate = getVideoRate();
 
     const container = document.createElement('div');
     container.id = CONTAINER_ID;
@@ -166,7 +146,14 @@
       document.addEventListener('DOMContentLoaded', start, { once: true });
       return;
     }
-    document.addEventListener('ratechange', onRateChange, true);
+
+    // Media events do not bubble, so listen in the capture phase.
+    MEDIA_EVENTS.forEach((type) => document.addEventListener(type, syncFromVideo, true));
+    NAV_EVENTS.forEach((type) => window.addEventListener(type, scheduleUpdate, true));
+
+    // Covers YouTube's player being modified without a media/navigation event.
+    setInterval(syncFromVideo, SYNC_INTERVAL_MS);
+
     new MutationObserver(scheduleUpdate).observe(document.body, { childList: true, subtree: true });
     scheduleUpdate();
   }
