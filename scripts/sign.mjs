@@ -55,9 +55,9 @@ if (channel !== 'listed' && channel !== 'unlisted') {
 
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 const quote = (value) => `"${String(value).replace(/"/g, '\\"')}"`;
-const command = `${quote(npx)} -y web-ext sign --source-dir ${quote(sourceDir)} --artifacts-dir ${quote(
-  artifactsDir
-)} --channel ${quote(channel)} --no-input`;
+// Listed versions go through AMO review, which can take a long time; submit and exit instead of polling.
+const approvalArgs = channel === 'listed' ? ' --approval-timeout 0' : '';
+const command = `${npx} -y web-ext sign --source-dir ${quote(sourceDir)} --artifacts-dir ${quote(artifactsDir)} --channel ${quote(channel)} --no-input${approvalArgs}`;
 
 const result = spawnSync(command, {
   cwd: root,

@@ -72,6 +72,8 @@ To update the public AMO listing instead (goes through AMO review):
 npm run firefox:sign -- --channel listed
 ```
 
+This submits the version and exits without waiting for review; track the review and download the signed `.xpi` from the AMO Developer Hub once approved.
+
 You can also upload `dist/yt-speed-button-firefox-<version>.zip` manually on AMO. The add-on ID `yt-speed-button-firefox@AIME` is unchanged, so it updates the existing listing.
 
 ## Versioning
