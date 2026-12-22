@@ -1,0 +1,12 @@
+{
+  "name": "yt-speed-button",
+  "private": true,
+  "description": "YouTube playback speed slider extension for Chrome and Firefox",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const MIN_RATE = 0.25;
+  const MIN_RATE = 1.00;
   const MAX_RATE = 3.00;
   const STEP = 0.05;
   const CONTAINER_ID = 'custom-speed-container';
@@ -28,13 +28,16 @@
     if (label) label.textContent = format(rate);
   }
 
+  function setVideoRate(video, rate) {
+    if (video && Math.abs(video.playbackRate - rate) > 0.001) {
+      video.playbackRate = rate;
+    }
+  }
+
   function applyRate(rate) {
     desiredRate = clamp(rate);
     syncUI(desiredRate);
-    const video = getVideo();
-    if (video && Math.abs(video.playbackRate - desiredRate) > 0.001) {
-      video.playbackRate = desiredRate;
-    }
+    setVideoRate(getVideo(), desiredRate);
   }
 
   // Re-attach to the active video when YouTube swaps it (SPA navigation, ads, etc.)
@@ -46,12 +49,9 @@
     if (desiredRate === null) {
       desiredRate = clamp(video.playbackRate || 1);
       syncUI(desiredRate);
-      return;
     }
 
-    if (Math.abs(video.playbackRate - desiredRate) > 0.001) {
-      video.playbackRate = desiredRate;
-    }
+    setVideoRate(video, desiredRate);
   }
 
   // ratechange does not bubble, so listen in the capture phase.
@@ -66,6 +66,7 @@
     if (desiredRate === null) {
       desiredRate = clamp(video.playbackRate || 1);
       syncUI(desiredRate);
+      setVideoRate(video, desiredRate);
       return;
     }
 
@@ -80,6 +81,7 @@
     // Speed changed outside the slider (YouTube's settings menu, keyboard shortcuts, etc.)
     desiredRate = clamp(video.playbackRate);
     syncUI(desiredRate);
+    setVideoRate(video, desiredRate);
   }
 
   function injectSpeedSlider() {
