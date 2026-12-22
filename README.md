@@ -40,9 +40,39 @@ The **Pack extension** option is separate from local loading: Chrome signs a `.c
 
 ## Load / publish in Firefox
 
-Temporary testing: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `dist/firefox/manifest.json`.
+### Temporary testing
 
-For AMO, upload `dist/yt-speed-button-firefox-<version>.zip`. The add-on ID `yt-speed-button-firefox@AIME` is unchanged, so it updates the existing listing.
+Temporary add-ons are removed when Firefox quits. Options:
+
+- Manual: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `dist/firefox/manifest.json`.
+- Auto-reloading dev loop (`web-ext`): run `npm run watch` in one terminal and `npm run firefox:dev` in another. `web-ext run` watches `dist/firefox` and reloads the add-on after each rebuild. If Firefox is not auto-detected, pass `-- --firefox "C:\Program Files\Mozilla Firefox\firefox.exe"`. It uses a fresh temporary profile by default (not logged into YouTube); to reuse your normal profile pass `--firefox-profile` (fully quit Firefox first, since the profile is locked):
+  ```sh
+  npm run firefox:dev -- --firefox-profile "C:\Users\<you>\AppData\Roaming\Mozilla\Firefox\Profiles\<profile>"
+  ```
+- Via the Firefox MCP (`firefox-project` in `.mcp.json`): start Firefox with both automation flags first, then the agent can install `dist/firefox` as a temporary add-on. Firefox only accepts one automation client at a time.
+  ```sh
+  & "C:\Program Files\Mozilla Firefox\firefox.exe" --marionette --remote-debugging-port 9222
+  ```
+
+### Signing / permanent install
+
+Release Firefox only installs AMO-signed builds. Get AMO API keys from https://addons.mozilla.org/developers/addon/api/key/, copy `.env.example` to `.env`, and fill in `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET`. `.env` is gitignored, and `scripts/sign.mjs` loads it without printing the values.
+
+Bump the version in both manifests first (AMO rejects duplicate versions), then run:
+
+```sh
+npm run firefox:sign
+```
+
+This builds, signs on the `unlisted` channel (self-distributed; automated signing, no public listing), and writes the signed `.xpi` to `dist/`. Install it once from `about:addons` -> gear -> **Install Add-on From File**.
+
+To update the public AMO listing instead (goes through AMO review):
+
+```sh
+npm run firefox:sign -- --channel listed
+```
+
+You can also upload `dist/yt-speed-button-firefox-<version>.zip` manually on AMO. The add-on ID `yt-speed-button-firefox@AIME` is unchanged, so it updates the existing listing.
 
 ## Versioning
 

@@ -4,7 +4,9 @@
   "description": "YouTube playback speed slider extension for Chrome and Firefox",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "watch": "node scripts/build.mjs --watch"
+    "watch": "node scripts/build.mjs --watch",
+    "firefox:dev": "npx -y web-ext run --source-dir dist/firefox",
+    "firefox:sign": "npm run build && node scripts/sign.mjs"
   },
   "engines": {
     "node": ">=18"

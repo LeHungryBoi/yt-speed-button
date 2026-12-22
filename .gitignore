@@ -2,3 +2,6 @@ dist/
 node_modules/
 *.crx
 *.pem
+.env
+.env.*
+!.env.example
