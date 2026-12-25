@@ -1,12 +1,12 @@
 {
-    "genie.editCode.defaultDiffViewMode": "simplified",
-    "peacock.color": "#5D4037",
-    "workbench.colorCustomizations": {
-        "titleBar.activeBackground": "#5D4037",
-        "titleBar.activeForeground": "#FFFFFF",
-        "activityBar.background": "#5D4037",
-        "activityBar.foreground": "#FFFFFF",
-        "statusBar.background": "#5D4037",
-        "statusBar.foreground": "#FFFFFF"
-    }
+  "genie.editCode.defaultDiffViewMode": "simplified",
+  "peacock.color": "#1A1A1D",
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#1A1A1D",
+    "titleBar.activeForeground": "#FFFFFF",
+    "activityBar.background": "#1A1A1D",
+    "activityBar.foreground": "#FFFFFF",
+    "statusBar.background": "#1A1A1D",
+    "statusBar.foreground": "#FFFFFF"
+  }
 }
