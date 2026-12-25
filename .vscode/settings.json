@@ -1,3 +1,12 @@
 {
-    "genie.editCode.defaultDiffViewMode": "simplified"
+    "genie.editCode.defaultDiffViewMode": "simplified",
+    "peacock.color": "#5D4037",
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#5D4037",
+        "titleBar.activeForeground": "#FFFFFF",
+        "activityBar.background": "#5D4037",
+        "activityBar.foreground": "#FFFFFF",
+        "statusBar.background": "#5D4037",
+        "statusBar.foreground": "#FFFFFF"
+    }
 }
